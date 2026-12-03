@@ -51,7 +51,7 @@ class OrderAdapter( private val onItemClick: (Transaction) -> Unit
             binding.tvTable.text = item.table
 
             val formatter = DateTimeFormatter.ofPattern("HH:mm:ss")
-                .withZone(ZoneOffset.UTC)
+                .withZone(ZoneOffset.ofHours(7))
 
             val time = formatter.format(Instant.parse(item.addTime))
 

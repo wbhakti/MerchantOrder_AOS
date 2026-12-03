@@ -18,7 +18,11 @@ import com.stargroup.merchantorder.ui.adapter.MenuAdapter
 import com.stargroup.merchantorder.utils.SessionManager
 import com.stargroup.merchantorder.utils.toRupiah
 import kotlinx.coroutines.launch
-//import coil3.load
+import android.content.Intent
+import android.content.ActivityNotFoundException
+import android.net.Uri
+import android.view.View
+
 
 class DetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityDetailBinding
@@ -66,6 +70,16 @@ class DetailActivity : AppCompatActivity() {
         binding.toolbar.setNavigationOnClickListener {
             setResult(RESULT_OK)
             finish()
+        }
+
+        binding.btnWhatsApp.setOnClickListener {
+            if (transaction != null) {
+                openWhatsApp(
+                    phone = transaction.nomorHp!!,
+                    customerName = transaction.customer,
+                    invoice = transaction.invoiceNumber
+                )
+            }
         }
 
 
@@ -163,6 +177,7 @@ class DetailActivity : AppCompatActivity() {
                 )
                 binding.tvStatus.text = "BELUM BAYAR"
                 binding.btnProcess.text = "PROCESSING"
+                binding.btnWhatsApp.visibility = View.GONE
             }
 
             "PAID" -> {
@@ -171,6 +186,7 @@ class DetailActivity : AppCompatActivity() {
                 )
                 binding.tvStatus.text = "SUDAH BAYAR"
                 binding.btnProcess.text = "PROCESSING"
+                binding.btnWhatsApp.visibility = View.GONE
             }
 
             "PROCESSING" -> {
@@ -179,6 +195,7 @@ class DetailActivity : AppCompatActivity() {
                 )
                 binding.tvStatus.text = "DI PROSES"
                 binding.btnProcess.text = "COMPLETED"
+                binding.btnWhatsApp.visibility = View.GONE
             }
 
             "COMPLETED" -> {
@@ -186,8 +203,10 @@ class DetailActivity : AppCompatActivity() {
                     ContextCompat.getColor(binding.root.context, R.color.blue_600)
                 )
                 binding.tvStatus.text = "SELESAI"
+                binding.btnProcess.text = "SELESAI"
                 binding.btnProcess.isEnabled = false
-                binding.btnCancel.isEnabled = false
+                binding.btnWhatsApp.visibility = View.VISIBLE
+                binding.btnCancel.visibility = View.GONE
             }
 
             "CANCELLED" -> {
@@ -204,6 +223,56 @@ class DetailActivity : AppCompatActivity() {
                     ContextCompat.getColor(binding.root.context, android.R.color.black)
                 )
             }
+        }
+    }
+
+    fun openWhatsApp(
+        phone: String,
+        customerName: String,
+        invoice: String
+    ) {
+        // Normalisasi nomor Indonesia
+        val cleanPhone = phone
+            .replace(Regex("[^0-9]"), "")
+            .let {
+                when {
+                    it.startsWith("0") -> "62" + it.drop(1)
+                    it.startsWith("62") -> it
+                    else -> "62$it"
+                }
+            }
+
+        val message = """
+        Halo Kak $customerName 👋
+
+        Terima kasih telah melakukan pemesanan
+        di Kopinggir Jalan.
+
+        Pesanan dengan nomor $invoice
+        telah selesai.
+
+        Terima kasih dan sampai jumpa kembali! 🙏
+    """.trimIndent()
+
+        val url = "https://wa.me/$cleanPhone?text=" +
+                java.net.URLEncoder.encode(
+                    message,
+                    "UTF-8"
+                )
+
+        val intent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse(url)
+        )
+
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(
+                this,
+                "Tidak dapat membuka WhatsApp",
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 }

@@ -353,6 +353,18 @@
                     android:textSize="24sp" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnWhatsApp"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginTop="6dp"
+                    android:text="Konfirmasi WhatsApp"
+                    android:textSize="20sp"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="#25D366"
+                    app:iconTint="#FFFFFF" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCancel"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
